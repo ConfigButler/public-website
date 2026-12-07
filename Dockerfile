@@ -1,13 +1,16 @@
 # Static Astro build served by unprivileged nginx on :8080.
-# Bases are pinned by digest so Dependabot proposes (and CI tests) bumps.
-FROM node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8 AS build
+# Bases are pinned by version and digest so Dependabot proposes (and CI tests)
+# bumps. Node is the current LTS line. Since nginx 1.31.7 the nginx image is
+# published as nginx/nginx-unprivileged; the old nginxinc/ name no longer gets
+# updates. See https://github.com/nginxinc/docker-nginx-unprivileged#readme
+FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
 WORKDIR /site
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+FROM nginx/nginx-unprivileged:1.31.10-alpine@sha256:0b6e0a5899ea3f5f9cb08ffa346501ffce05bc2e7b88f45e1289386667eaaf97
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /site/dist/ /usr/share/nginx/html/
 EXPOSE 8080

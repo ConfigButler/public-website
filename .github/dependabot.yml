@@ -1,12 +1,19 @@
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates
 version: 2
 updates:
-  # Base images in the Dockerfile (pinned by digest).
+  # Base images in the Dockerfile, pinned by version and digest. Bumps are
+  # exercised by the image test in CI before they can merge.
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"
 
+  # Actions used across the workflows. Grouped, so one week's bumps arrive as
+  # a single PR instead of one PR per action.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      github-actions:
+        patterns: ["*"]
