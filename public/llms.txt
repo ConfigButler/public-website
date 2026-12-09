@@ -14,6 +14,14 @@ partnerships are available; contact runs through the about page.
 - [For GitOps](https://configbutler.ai/gitops/): A realtime API in front of an existing Git repository, where writes become reviewable pull requests and existing workflows are preserved.
 - [Technology](https://configbutler.ai/technology/): Architecture — a managed Kubernetes-style control plane as operational truth, synchronized to a customer-owned Git repository.
 - [GitOps Reverser](https://configbutler.ai/reverser/): The open-source Kubernetes operator that turns cluster activity into YAML commits. Its README, quick start, and configuration guide, rendered from the operator repository.
+- [Platform teams](https://configbutler.ai/reverser/for-platform-teams/): Let teams change the cluster through Kubernetes, with Git as the record.
+- [Application teams](https://configbutler.ai/reverser/for-application-teams/): Offer users an API for their settings, with every change in Git.
+- [Mirror kcp workspaces](https://configbutler.ai/reverser/kcp-workspaces/): Mirror kcp workspaces into Git, with the workspace user as commit author.
+- [Team onboarding](https://configbutler.ai/reverser/team-onboarding/): Start mirroring one team's resources on an existing installation.
+- [Push webhook](https://configbutler.ai/reverser/push-webhook/): Let GitOps Reverser notice a Git push within seconds.
+- [Your settings deserve a pipeline too](https://configbutler.ai/reverser/articles/settings-deserve-a-pipeline/): What the CRA, NIS2, DORA, the AI Act and the Product Liability Directive ask of configuration changes.
+- [Sign in as yourself, keep your name on the change](https://configbutler.ai/reverser/articles/sign-in-as-yourself/): OIDC sign-in to Kubernetes, so Git commits name the person who made the change.
+- [Explain your change where you make it](https://configbutler.ai/reverser/articles/explain-your-change/): Send the reason with a Kubernetes write and get it as the commit message.
 - [Open source](https://configbutler.ai/open-source/): The work developed in public — GitOps Reverser, KRM Stream, and the Reverse GitOps operating model.
 - [About](https://configbutler.ai/about/): The company, the founder, and how to get in touch.
 

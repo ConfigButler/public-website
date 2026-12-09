@@ -12,11 +12,36 @@ export const version = pin.tag ?? pin.sha.slice(0, 7);
 const root = 'external/gitops-reverser';
 
 // Source file → route under /reverser. A link to anything else opens on GitHub at the pin.
-export const docs = [
-	{ slug: undefined, src: 'README.md', nav: 'Overview' },
-	{ slug: 'quickstart', src: 'docs/quickstart.md', nav: 'Quick start' },
-	{ slug: 'configuration', src: 'docs/configuration.md', nav: 'Configuration' },
-] as const;
+type Doc = { slug?: string; src: string; nav: string };
+export const groups: { label: string; docs: Doc[] }[] = [
+	{
+		label: 'docs',
+		docs: [
+			{ src: 'README.md', nav: 'Overview' },
+			{ slug: 'quickstart', src: 'docs/quickstart.md', nav: 'Quick start' },
+			{ slug: 'configuration', src: 'docs/configuration.md', nav: 'Configuration' },
+		],
+	},
+	{
+		label: 'guides',
+		docs: [
+			{ slug: 'for-platform-teams', src: 'docs/for-platform-teams.md', nav: 'Platform teams' },
+			{ slug: 'for-application-teams', src: 'docs/for-application-teams.md', nav: 'Application teams' },
+			{ slug: 'kcp-workspaces', src: 'docs/kcp-workspaces.md', nav: 'kcp workspaces' },
+			{ slug: 'team-onboarding', src: 'docs/team-onboarding.md', nav: 'Team onboarding' },
+			{ slug: 'push-webhook', src: 'docs/push-webhook.md', nav: 'Push webhook' },
+		],
+	},
+	{
+		label: 'articles',
+		docs: [
+			{ slug: 'articles/settings-deserve-a-pipeline', src: 'docs/articles/settings-deserve-a-pipeline.md', nav: 'Settings and EU rules' },
+			{ slug: 'articles/sign-in-as-yourself', src: 'docs/articles/sign-in-as-yourself.md', nav: 'Sign in as yourself' },
+			{ slug: 'articles/explain-your-change', src: 'docs/articles/explain-your-change.md', nav: 'Explain your change' },
+		],
+	},
+];
+export const docs = groups.flatMap((g) => g.docs);
 
 export const route = (slug?: string) => (slug ? `/reverser/${slug}` : '/reverser');
 const routes = new Map<string, string>(docs.map((d) => [d.src, route(d.slug)]));
@@ -98,7 +123,8 @@ const remarkLede = (out: { description: string }) => () => (tree: Node) => {
 export async function render(src: string) {
 	const lede = { description: '' };
 	const md = await createMarkdownProcessor({
-		syntaxHighlight: 'shiki',
+		// Mermaid stays plain code here; the page draws it in the browser.
+		syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid'] },
 		shikiConfig: { theme: 'github-dark-default', langAlias: { promql: 'plaintext' } },
 		smartypants: false,
 		remarkPlugins: [remarkLede(lede), remarkRepoLinks(src)],

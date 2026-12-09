@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { docs, render, route, version, repo, ref } from '../../lib/reverser';
+import { docs, groups, render, route, version, repo, ref } from '../../lib/reverser';
 
 export function getStaticPaths() {
 	return docs.map((d) => ({ params: { slug: d.slug }, props: { src: d.src } }));
@@ -18,8 +18,13 @@ const here = route(Astro.params.slug);
 		<div class="wrap docbar-row">
 			<span class="kicker"><span class="dot"></span>gitops reverser · open source</span>
 			<nav class="doctabs" aria-label="GitOps Reverser documentation">
-				{docs.map((d) => (
-					<a href={route(d.slug)} aria-current={route(d.slug) === here ? 'page' : undefined}>{d.nav}</a>
+				{groups.map((g) => (
+					<div class="tabrow">
+						<span class="tabs-label">{g.label}</span>
+						{g.docs.map((d) => (
+							<a href={route(d.slug)} aria-current={route(d.slug) === here ? 'page' : undefined}>{d.nav}</a>
+						))}
+					</div>
 				))}
 			</nav>
 			<a class="docsrc mono" href={source} target="_blank" rel="noopener" title={`Pinned at ${ref}`}>
@@ -52,16 +57,55 @@ const here = route(Astro.params.slug);
 	// Contents list: open beside the doc on desktop, collapsed above it on mobile.
 	const toc = document.getElementById('doc-toc') as HTMLDetailsElement | null;
 	if (toc) toc.open = matchMedia('(min-width: 961px)').matches;
+
+	// On mobile each menu row scrolls: bring the current page into view.
+	const current = document.querySelector<HTMLElement>('.tabrow a[aria-current]');
+	if (current) current.parentElement!.scrollLeft = current.offsetLeft - current.parentElement!.offsetLeft - 80;
+
+	// Mermaid is large, so only pages with a diagram load it. Without it the source stays readable.
+	const diagrams = document.querySelectorAll<HTMLElement>('.doc code.language-mermaid');
+	if (diagrams.length) {
+		const { default: mermaid } = await import('mermaid');
+		const css = getComputedStyle(document.documentElement);
+		const token = (name: string) => css.getPropertyValue(name).trim();
+		mermaid.initialize({
+			startOnLoad: false,
+			theme: 'base',
+			themeVariables: {
+				fontFamily: token('--sans'),
+				fontSize: '15px',
+				primaryColor: token('--paper-3'),
+				primaryTextColor: token('--ink'),
+				primaryBorderColor: token('--brass'),
+				lineColor: token('--ink-3'),
+				edgeLabelBackground: token('--paper'),
+			},
+		});
+		await document.fonts.ready;
+		for (const [i, code] of [...diagrams].entries()) {
+			const figure = document.createElement('figure');
+			figure.className = 'diagram';
+			code.parentElement!.before(figure);
+			// Top to bottom: left-to-right charts shrink to unreadable in this column.
+			const source = (code.textContent ?? '').replace(/^(\s*(?:flowchart|graph)) LR\b/, '$1 TB');
+			// Rendered inside the figure, so labels are measured with the styles they get.
+			const { svg } = await mermaid.render(`diagram-${i}`, source, figure);
+			figure.innerHTML = svg;
+			code.parentElement!.remove();
+		}
+	}
 </script>
 
 <style>
 	.docbar { border-bottom: 1px solid var(--line); background: var(--paper-3); }
-	.docbar-row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
-	.doctabs { display: flex; gap: 4px; flex-wrap: wrap; }
+	.docbar-row { display: flex; align-items: center; gap: 10px 24px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
+	.doctabs { order: 1; flex-basis: 100%; min-width: 0; }
+	.tabrow { display: flex; align-items: center; gap: 4px; }
 	.doctabs a {
 		font-family: var(--mono); font-size: 12.5px; color: var(--ink-3);
 		padding: 6px 12px; border-radius: 999px; border: 1px solid transparent;
 	}
+	.tabs-label { flex: 0 0 72px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
 	.doctabs a:hover { color: var(--ink); border-color: var(--line); }
 	.doctabs a[aria-current='page'] { color: var(--paper); background: var(--ink); }
 	.docsrc { margin-left: auto; font-size: 11.5px; color: var(--ink-3); }
@@ -90,6 +134,9 @@ const here = route(Astro.params.slug);
 		.doc-toc summary { margin-bottom: 0; }
 		.doc-toc details[open] summary { margin-bottom: 10px; }
 		.docsrc { margin-left: 0; }
+		/* One swipeable line per group, so the menu stays short. */
+		.tabrow { overflow-x: auto; scrollbar-width: none; }
+		.tabrow a { flex: none; }
 	}
 
 	/* Upstream Markdown, so style elements, not classes. */
@@ -115,6 +162,9 @@ const here = route(Astro.params.slug);
 		background: var(--ink) !important; border-radius: 10px; padding: 16px 18px; overflow-x: auto;
 	}
 	.doc :global(pre code) { overflow-wrap: normal; }
+	.doc :global(pre:has(> .language-mermaid)) { color: var(--paper); }
+	.doc :global(.diagram) { margin-inline: 0; overflow-x: auto; overflow-wrap: normal; line-height: 1.5; }
+	.doc :global(.diagram svg) { display: block; margin: 0 auto; }
 	.doc :global(blockquote) { border-left: 3px solid var(--brass); padding: 4px 0 4px 16px; color: var(--ink-3); }
 	.doc :global(img) { max-width: 100%; height: auto; }
 	.doc :global(p > img), .doc :global(div > img), .doc :global(p > a > img) { display: inline-block; vertical-align: middle; }
@@ -124,6 +174,9 @@ const here = route(Astro.params.slug);
 	.doc :global(a:has(> img)) { border-bottom: 0; }
 	.doc :global(table) { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
 	.doc :global(:is(th, td)) { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+	/* Break long identifiers in cells, not words. */
+	.doc :global(:is(th, td)) { overflow-wrap: break-word; }
+	.doc :global(:is(th, td) code) { overflow-wrap: anywhere; }
 	.doc :global(th) { background: var(--paper-2); color: var(--ink); font-weight: 600; }
 	.doc :global(hr) { border: 0; border-top: 1px solid var(--line); margin: 2.4rem 0; }
 </style>
